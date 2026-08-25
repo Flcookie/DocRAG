@@ -118,7 +118,8 @@ class TestAdaptContentList:
         paragraph = [
             element
             for element in elements
-            if element.content_type is ContentType.TEXT and "产品说明" in element.content
+            if element.content_type is ContentType.TEXT
+            and "产品说明" in element.content
         ][0]
         assert paragraph.page == 12
         assert paragraph.section == "3.2 技术规格"

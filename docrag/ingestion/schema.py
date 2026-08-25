@@ -57,7 +57,9 @@ def compute_element_id(
 ) -> str:
     """Stable element id. Same inputs must always yield the same id."""
     ctype = (
-        content_type.value if isinstance(content_type, ContentType) else str(content_type)
+        content_type.value
+        if isinstance(content_type, ContentType)
+        else str(content_type)
     )
     payload = f"{document_id}|{page}|{ctype}|{ordinal}|{content_hash}"
     digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()[:24]
@@ -181,15 +183,3 @@ class DocumentElement:
             caption=str(data.get("caption", "") or ""),
             metadata=dict(data.get("metadata") or {}),
         )
-
-    def caption_or_content(self) -> str:
-        """Text view used by caption-embedding retrieval and BGE."""
-        if self.content_type == ContentType.IMAGE:
-            return (self.caption or "").strip()
-        if self.content_type == ContentType.TABLE:
-            parts = [self.caption.strip(), self.content.strip()]
-            return "\n".join(part for part in parts if part)
-        if self.content_type == ContentType.FORMULA:
-            parts = [self.caption.strip(), self.content.strip()]
-            return "\n".join(part for part in parts if part)
-        return self.content.strip()

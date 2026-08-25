@@ -55,7 +55,9 @@ def _neighbor_text(
     return " ".join(parts)
 
 
-def _item_content_and_caption(item: dict[str, Any]) -> tuple[ContentType, str, str, Optional[str]]:
+def _item_content_and_caption(
+    item: dict[str, Any],
+) -> tuple[ContentType, str, str, Optional[str]]:
     raw_type = str(item.get("type", "text") or "text")
     try:
         content_type = ContentType.from_raw(raw_type)
@@ -72,9 +74,7 @@ def _item_content_and_caption(item: dict[str, Any]) -> tuple[ContentType, str, s
         )
         return content_type, "", caption, img_path
     if content_type is ContentType.TABLE:
-        caption = normalize_caption(
-            item.get("table_caption", item.get("caption", ""))
-        )
+        caption = normalize_caption(item.get("table_caption", item.get("caption", "")))
         return content_type, table_body_from_item(item), caption, img_path
     if content_type is ContentType.FORMULA:
         latex = str(item.get("latex") or item.get("equation") or "").strip()
@@ -101,11 +101,7 @@ def adapt_content_list(
         content_type, content, caption, img_path = _item_content_and_caption(item)
         if content_type is ContentType.TEXT and not content.strip():
             continue
-        if (
-            content_type is ContentType.IMAGE
-            and not caption
-            and not img_path
-        ):
+        if content_type is ContentType.IMAGE and not caption and not img_path:
             continue
 
         metadata = {

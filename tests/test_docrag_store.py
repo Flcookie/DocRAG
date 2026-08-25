@@ -107,7 +107,11 @@ class TestLineage:
         store.upsert([element])
 
         ungrounded = attach_graph_lineage(
-            {"entity_name": "产品X", "description": "额定功率", "modality": "graph_entity"},
+            {
+                "entity_name": "产品X",
+                "description": "额定功率",
+                "modality": "graph_entity",
+            },
             [],
         )
         assert is_citation_ready_node(ungrounded) is False
@@ -121,7 +125,11 @@ class TestLineage:
         assert locate_candidate(store, ungrounded_candidate) is None
 
         grounded = attach_graph_lineage(
-            {"entity_name": "产品X", "description": "额定功率", "modality": "graph_entity"},
+            {
+                "entity_name": "产品X",
+                "description": "额定功率",
+                "modality": "graph_entity",
+            },
             [element],
         )
         assert grounded["source_element_ids"] == [element.element_id]

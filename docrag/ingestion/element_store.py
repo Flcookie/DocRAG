@@ -44,7 +44,9 @@ class ElementLocation:
             page=element.page,
             section=element.section,
             content_type=element.content_type.value,
-            bounding_box=element.bounding_box.as_list() if element.bounding_box else None,
+            bounding_box=element.bounding_box.as_list()
+            if element.bounding_box
+            else None,
             img_path=element.img_path,
         )
 
@@ -79,7 +81,9 @@ class ElementStore:
                 payload = json.loads(path.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError):
                 continue
-            records = payload.get("elements", payload if isinstance(payload, list) else [])
+            records = payload.get(
+                "elements", payload if isinstance(payload, list) else []
+            )
             for raw in records:
                 if not isinstance(raw, dict):
                     continue
@@ -106,13 +110,17 @@ class ElementStore:
         )
 
     def _write_document(self, document_id: str) -> None:
-        elements = [self._elements[eid] for eid in self._doc_to_ids.get(document_id, [])]
+        elements = [
+            self._elements[eid] for eid in self._doc_to_ids.get(document_id, [])
+        ]
         path = self.docs_dir / f"{_safe_filename(document_id)}.json"
         payload = {
             "document_id": document_id,
             "elements": [element.to_dict() for element in elements],
         }
-        path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        path.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
 
     def upsert(self, elements: Iterable[DocumentElement]) -> list[DocumentElement]:
         """Replace stored elements for each document_id present in this batch."""

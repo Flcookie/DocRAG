@@ -91,10 +91,19 @@ def _ingest(
         rank = _rank_for(candidate, path, fallback=position)
         incoming = replace(
             candidate,
-            ranks={**{key: value for key, value in candidate.ranks.items() if key in TEXT_RANK_PATHS}, path: rank},
+            ranks={
+                **{
+                    key: value
+                    for key, value in candidate.ranks.items()
+                    if key in TEXT_RANK_PATHS
+                },
+                path: rank,
+            },
         )
         existing = merged.get(element_id)
-        merged[element_id] = incoming if existing is None else _merge(existing, incoming)
+        merged[element_id] = (
+            incoming if existing is None else _merge(existing, incoming)
+        )
 
 
 def _validate_text_candidate(candidate: Candidate, *, expected_path: str) -> None:

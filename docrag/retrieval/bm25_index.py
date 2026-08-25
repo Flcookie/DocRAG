@@ -55,7 +55,9 @@ class BM25Index:
             tokens = tokenize(text)
             if not tokens:
                 continue
-            self._docs.append(_IndexedDoc(element=element, tokens=tokens, length=len(tokens)))
+            self._docs.append(
+                _IndexedDoc(element=element, tokens=tokens, length=len(tokens))
+            )
             indexed_ids.append(element.element_id)
         self._rebuild()
         return indexed_ids
@@ -102,7 +104,9 @@ class BM25Index:
             "b": self.b,
             "elements": [doc.element.to_dict() for doc in self._docs],
         }
-        target.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        target.write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
 
     @classmethod
     def load(cls, path: str | Path) -> "BM25Index":
