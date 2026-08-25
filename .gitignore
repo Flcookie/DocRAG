@@ -68,8 +68,9 @@ lightrag-dev/
 gui/
 tiktoken_cache/
 
-# unit-test files
-test_*
+# unit-test files in repo root only; keep tests/ tracked
+/test_*
+!tests/test_*.py
 
 # Cline files
 memory-bank/

@@ -63,7 +63,7 @@ dev-dependencies = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["raganything*"]
+include = ["raganything*", "docrag*"]
 
 [tool.setuptools]
 include-package-data = true
