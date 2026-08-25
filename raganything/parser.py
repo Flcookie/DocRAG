@@ -2053,24 +2053,34 @@ class DoclingParser(Parser):
                 )
         return content_list
 
+    def _with_docling_location(
+        self, item: Dict[str, Any], block: Any
+    ) -> Dict[str, Any]:
+        from docrag.ingestion.docling_location import attach_docling_location
+
+        return attach_docling_location(item, block)
+
     def read_from_block(
         self, block, type: str, output_dir: Path, cnt: int, num: str
     ) -> Dict[str, Any]:
         if type == "texts":
             if block["label"] == "formula":
-                return {
-                    "type": "equation",
-                    "img_path": "",
-                    "text": block["orig"],
-                    "text_format": "unknown",
-                    "page_idx": cnt // 10,
-                }
-            else:
-                return {
+                return self._with_docling_location(
+                    {
+                        "type": "equation",
+                        "img_path": "",
+                        "text": block["orig"],
+                        "text_format": "unknown",
+                    },
+                    block,
+                )
+            return self._with_docling_location(
+                {
                     "type": "text",
                     "text": block["orig"],
-                    "page_idx": cnt // 10,
-                }
+                },
+                block,
+            )
         elif type == "pictures":
             try:
                 base64_uri = block["image"]["uri"]
@@ -2084,37 +2094,45 @@ class DoclingParser(Parser):
                 image_path = image_dir / f"image_{num}.png"
                 with open(image_path, "wb") as f:
                     f.write(base64.b64decode(base64_str))
-                return {
-                    "type": "image",
-                    "img_path": str(image_path.resolve()),  # Convert to absolute path
-                    "image_caption": block.get("caption", ""),
-                    "image_footnote": block.get("footnote", ""),
-                    "page_idx": cnt // 10,
-                }
+                return self._with_docling_location(
+                    {
+                        "type": "image",
+                        "img_path": str(image_path.resolve()),
+                        "image_caption": block.get("caption", ""),
+                        "image_footnote": block.get("footnote", ""),
+                    },
+                    block,
+                )
             except Exception as e:
                 self.logger.warning(f"Failed to process image {num}: {e}")
-                return {
-                    "type": "text",
-                    "text": f"[Image processing failed: {block.get('caption', '')}]",
-                    "page_idx": cnt // 10,
-                }
+                return self._with_docling_location(
+                    {
+                        "type": "text",
+                        "text": f"[Image processing failed: {block.get('caption', '')}]",
+                    },
+                    block,
+                )
         else:
             try:
-                return {
-                    "type": "table",
-                    "img_path": "",
-                    "table_caption": block.get("caption", ""),
-                    "table_footnote": block.get("footnote", ""),
-                    "table_body": block.get("data", []),
-                    "page_idx": cnt // 10,
-                }
+                return self._with_docling_location(
+                    {
+                        "type": "table",
+                        "img_path": "",
+                        "table_caption": block.get("caption", ""),
+                        "table_footnote": block.get("footnote", ""),
+                        "table_body": block.get("data", []),
+                    },
+                    block,
+                )
             except Exception as e:
                 self.logger.warning(f"Failed to process table {num}: {e}")
-                return {
-                    "type": "text",
-                    "text": f"[Table processing failed: {block.get('caption', '')}]",
-                    "page_idx": cnt // 10,
-                }
+                return self._with_docling_location(
+                    {
+                        "type": "text",
+                        "text": f"[Table processing failed: {block.get('caption', '')}]",
+                    },
+                    block,
+                )
 
     def parse_office_doc(
         self,
