@@ -133,3 +133,63 @@ class DocumentElement:
             parts = [self.caption.strip(), self.content.strip()]
             return "\n".join(part for part in parts if part)
         return self.content.strip()
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "element_id": self.element_id,
+            "document_id": self.document_id,
+            "source_path": self.source_path,
+            "parser": self.parser,
+            "content_type": self.content_type.value,
+            "content": self.content,
+            "ordinal": self.ordinal,
+            "page": self.page,
+            "section": self.section,
+            "parent_id": self.parent_id,
+            "bounding_box": self.bounding_box.as_list() if self.bounding_box else None,
+            "img_path": self.img_path,
+            "neighbors": self.neighbors,
+            "caption": self.caption,
+            "metadata": dict(self.metadata),
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "DocumentElement":
+        bbox_raw = data.get("bounding_box")
+        bbox = None
+        if isinstance(bbox_raw, (list, tuple)) and len(bbox_raw) >= 4:
+            bbox = BoundingBox(
+                float(bbox_raw[0]),
+                float(bbox_raw[1]),
+                float(bbox_raw[2]),
+                float(bbox_raw[3]),
+            )
+        return cls(
+            document_id=str(data.get("document_id", "")),
+            source_path=str(data.get("source_path", "")),
+            parser=str(data.get("parser", "")),
+            content_type=ContentType.from_raw(str(data.get("content_type", "text"))),
+            content=str(data.get("content", "") or ""),
+            ordinal=int(data.get("ordinal", 0) or 0),
+            element_id=str(data.get("element_id", "") or ""),
+            page=data.get("page"),
+            section=str(data.get("section", "") or ""),
+            parent_id=data.get("parent_id"),
+            bounding_box=bbox,
+            img_path=data.get("img_path"),
+            neighbors=str(data.get("neighbors", "") or ""),
+            caption=str(data.get("caption", "") or ""),
+            metadata=dict(data.get("metadata") or {}),
+        )
+
+    def caption_or_content(self) -> str:
+        """Text view used by caption-embedding retrieval and BGE."""
+        if self.content_type == ContentType.IMAGE:
+            return (self.caption or "").strip()
+        if self.content_type == ContentType.TABLE:
+            parts = [self.caption.strip(), self.content.strip()]
+            return "\n".join(part for part in parts if part)
+        if self.content_type == ContentType.FORMULA:
+            parts = [self.caption.strip(), self.content.strip()]
+            return "\n".join(part for part in parts if part)
+        return self.content.strip()
